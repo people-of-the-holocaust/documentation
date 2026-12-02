@@ -1,0 +1,153 @@
+% =====================================================================
+%  People of the Holocaust -- Design Choices
+%
+%  Formatted to match the project's Software Requirements Specification:
+%  title page, table of contents, numbered sections, bordered tables.
+%  Compiles with pdflatex on Overleaf.
+%
+%  NOTE: the table of contents needs two compilation passes to fill in.
+%  Overleaf does this automatically; a single local pdflatex run leaves
+%  the Contents page blank.
+% =====================================================================
+
+\documentclass[11pt]{article}
+
+\usepackage[letterpaper,margin=1.25in]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\arraystretch}{1.25}
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+
+% column type for wrapping table cells
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+% =====================================================================
+%  TITLE PAGE
+% =====================================================================
+\begin{titlepage}
+\begin{center}
+
+\vspace*{1.2in}
+
+{\LARGE\bfseries People of the Holocaust}\\[0.9em]
+{\Large\bfseries Design Choices}
+
+\vfill
+
+COSC 4920 - Principles of Design\\[0.6em]
+Marquette University\\[1.2em]
+Prepared by: Danielle Idzi, Leyton Meadows \& Spencer O'Brien\\[0.6em]
+Version 1.0\\[0.6em]
+\today
+
+\vspace*{0.8in}
+
+\end{center}
+\end{titlepage}
+
+% =====================================================================
+%  CONTENTS
+% =====================================================================
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Revision History}
+
+\begin{tabular}{|L{1in}|L{1.2in}|L{1.4in}|L{1.9in}|}
+\hline
+\textbf{Version} & \textbf{Date} & \textbf{Author} & \textbf{Description} \\
+\hline
+1.0 & \today & People of the Holocaust & Initial design choices. \\
+\hline
+\end{tabular}
+
+% =====================================================================
+\section{Introduction}
+
+\subsection{Purpose}
+
+This document records the overarching architecture design of the \textit{People of
+the Holocaust} senior design project. This document outlines the major subsystems
+of the project, how these subsystems interact with one another, and design patterns
+ within each subsystem to accomplish the project's stated mission.
+
+\subsection{Scope}
+
+Within this project there are three major subsystems (Encyclopedia Interpreter, Database, 
+and Website) that work together to display information gathered from the United States 
+Holocaust Museum's \textit{Encyclopedia of Camps and Ghettos, 1933-1945}. Each subsystem
+provides a vital role to the overall project and requires the contributions of the other
+subsystems in order to perform their functions.
+
+% =====================================================================
+\section{Overall Layout}
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=1\linewidth]{Pipeline.png}
+    \caption{Project Pipeline}
+    \label{pipeline}
+\end{figure}
+The overall project can be viewed as a simplified data pipeline as shown in Figure \ref{pipeline}. Beginning with the first leg of the pipeline where the interpreter receives the raw text of the encyclopedia, this step involves attempting to pull relationships and meaningful insights out of the text and organizing said information. The second leg where the interpreter feeds into the database involves formatting the data to specific constraints to be easily formatted. This brings us to the third leg of the pipeline where the database formats the data into a way the website can easily retrieve and display said information. This data pipeline approach delineates the responsibility of each subsystem of the project so an individual piece is not responsible for deciphering, storing, and displaying information. This breakdown of responsibility should be conducive to a workflow pattern where each subsystem can specialize.
+
+% =====================================================================
+\section{Encyclopedia Interpreter}
+\subsection{Description}
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{NLP.png}
+    \caption{Token Tree Structure}
+    \label{Tree}
+\end{figure}
+The \textit{Encyclopedia of Camps and Ghettos, 1933-1945} is written in plain english text. While this text is easy for readers to understand, if we want to create a project where can pull meaningful connections and relationships out of it, we need to process the encyclopedia in a systemic way that will be computer readable. The branch of computer science tools that takes written language and attempts to process data out of it are classified as Natural Language Processors (NLPs). Within the NLP designed for this project we first feed the text into a tokenizer that will split text into smaller and smaller chunks. We then construct a token tree as pictured in the left side of Figure \ref{Tree}. 
+
+\par
+Once the tree is fully constructed there is then an attribution phase where each node of the tree is assigned properties that will be useful later. For example Articles should have titles assigned to them, Paragraphs will have page numbers assigned, etc. Then once each node is has been assigned with properties there is the inverter phase where the interpreter will insert the tree into the database as pictured in the right side of Figure \ref{Tree} (covered more extensively in design patterns and interactions). This process of tokenization, attribution, and insertion is necessary toward fulfilling the requirement that the project will reveal latent connections within the encyclopedia that users can investigate at a glance. Without breaking the encyclopedia into a token tree assigning relationships between people/places would be an intractable task.
+
+\subsection{Design Patterns}
+The largest design patterns in this phase of the project is the recursive chunking the tokenizer employs and attribute accumulation the inserter utilizes. Discussing the recursive chunking first, the tokenizer will receive the raw encyclopedia as the starting point. After which it will split the encyclopedia into many volumes, then volumes into articles, articles into paragraphs, and paragraphs into people tokens. This successive chunking means that the text is broken into smaller, more workable chunks allowing for easier analysis. Each node within the tree also has unique attributes that will facilitate the completion of requirements. For example, if we want to implement a citation feature, we need to know what page the paragraph appears on, the name and authors of the encyclopedia volume, along with the title of the entire encyclopedia itself. 
+\par
+As you can see in the tokenizer design pattern, sometimes a feature requires collecting information across multiple nodes. The other design pattern the interpreter employs is attribute accumulation. In this project, we are assuming properties of a node further down the token tree applies to all nodes above it. For example, if a person appears in a paragraph, then they also appear in the article containing the paragraph and the volume containing the article. This assumption allows us to write accumulator functions that gather all properties of nodes down the tree. This means that if we wanted to find all people who appear in an article, we simply need to accumulate all people who appear in an articles paragraphs. This accumulation patterns allows for really simple but powerful collection functions that are useful for a variety of requirements.
+
+\subsection{Interactions}
+The Interpreter only interacts with the Database. The database will provide access to the interpreter to insert entries into its various tables. The interpreter is responsible for formatting and correctly inserting entries. If an attempted insertion triggers an error it is the responsibility of the interpreter to handle the error, not the database itself. 
+
+
+% =====================================================================
+\section{Database}
+\subsection{Description}
+The database is responsible for storing and organizing information gathered by the interpreter and then assembling the data into a format that is usable for the website. The database utilizes MariaDB as its database management system. MariaDB utilizes standard database features like primary keys, data types, and data constraints that forces incoming data to adhere to specific standards. Forcing entries to meet standards ensures that data within the database is clean and relatively complete. When the Website subsequently displays information, errors relating to missing information should be impossible if the data standards were designed properly and imposed vigorously. For more specifics on the exact specifics on what each table requires, refer to Figure \ref{TableSchema}.
+\par
+The database will then gather information stored within the data management system and format it for the website. In this implementation we have elected to store the information in CSV files that can be utilized by the website. By putting the data into an intermediary format, we can avoid having the website continuously prompt the database with queries directly and simply search through said CSV files. Limiting queries will make displaying the data quicker which is beneficial in creating a useful tool the public will utilize.
+
+\subsection{Design Patterns}
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{GetImage.jpeg}
+    \caption{Database Table Structure}
+    \label{TableSchema}
+\end{figure}
+There are two main design patterns involved in the database to reduce redundancy and overall memory impact. The first design pattern is to store larger attributes into only smallest usable node possible. For example, in the current implementation, storing the text of an encyclopedia into an encyclopedia entry, article entry, paragraph entry, and sentence entry would cause massive redundancy in the storage of large text files. Instead, we only store text under the paragraph node as that is the smallest level of specificity in which we expect to require text.
+\par
+The other design pattern is utilizing place ids and people ids with relationship tables find every article/paragraph a person or place is mentioned. By utilizing unique ids given to every person and place, we can then assign relationships between articles and paragraphs based on the locations and people mentioned. This allows for quick look ups as there is one table entry dedicated to returning every location a person or place is mentioned, as opposed to traversing the entirety of the article and paragraph table for every instance of an id appearing.
+
+\subsection{Interactions}
+The database allows the interpreter to insert data into the MariaDB backend and will return errors if the data the interpreter attempted to insert is faulty. It will then be the interpreters responsibility to adequately handle the errors. The database will also provide the website with the necessary CSV files in order to properly display the information. 
+\par
+At this stage there may be optimizations that the database can perform to reduce memory overhead on the CSV files which will be the responsibility of the database to perform said optimizations. The database should also perform a quality assurance check to ensure the website is properly supported.
+% =====================================================================
+\section{Website}
+\subsection{Description}
+The website is responsible for creating a user interface in order to explore the relational tree interpreted by the NLP and saved to the database. The largest function of the website is to find the text associated with a person or place, find every other mention of a person or place within said text, and display the gathered information in a way that is conducive to research. One example of it being conducive to research would be a scenario where you can navigate view all members of a family and navigate to every block of text one of the said family members appears in. By creating a website as opposed to merely making the data in the database public, this will allow us to reach a wider audience of the general public and historians who may not be familiar with database tooling, as opposed to exclusively people who are technically inclined enough to interact with a backend database.
+
+\subsection{Interactions}
+The website primarily only interacts with the database. Within the data pipeline of this project the website can be viewed as the terminus with no additional transformation being performed. There is possible discussion of implementing a feature to allow admins to modify pages which would require modifications to the underlying CSV files provided by the database, but currently the design is for the website to exclusively be a receiver in the data pipeline. 
+% =====================================================================
+\end{document}
