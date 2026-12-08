@@ -9,34 +9,30 @@ This file tests data going into the database – from CSV files - to make sure i
 \begin{enumerate}[leftmargin=*]
 	\item On your laptop, from the interpreter repo, on the Marquette network or VPN, copy the files over:
 	      \begin{codeblock}
-		      scp database/PoTH.sql <your-mscsnet-username>@ida.cs.mu.edu:~/database/
-		      scp -r tests/database/* <your-mscsnet-username>@ida.cs.mu.edu:~/database/
+scp database/PoTH.sql <your-mscsnet-username>@ida.cs.mu.edu:~/database/
+scp -r tests/database/* <your-mscsnet-username>@ida.cs.mu.edu:~/database/
 	      \end{codeblock}
 
 	\item Log in to the server and go to the folder. You must start MariaDB from this folder, because the script finds the CSVs relative to it:
 
-	\item
 	      \begin{codeblock}
-		      ssh <your-mscsnet-username>@ida.cs.mu.edu
+ssh <your-mscsnet-username>@ida.cs.mu.edu
 	      \end{codeblock}
 
-	\item
 	      \begin{codeblock}
-		      cd ~/database
-		      mariadb --local-infile=1 -u poth -p
+cd ~/database
+mariadb --local-infile=1 -u poth -p
 	      \end{codeblock}
 
 	\item At the MariaDB> prompt:
 
-	\item
 	      \begin{codeblock}
-		      source PoTH.sql;            -- only if the tables don't exist yet or the schema changed (deletes all data)
+source PoTH.sql;            -- only if the tables don't exist yet or the schema changed (deletes all data)
 	      \end{codeblock}
 
-	\item
 	      \begin{codeblock}
-		      source load_test_data.sql;
-		      SHOW WARNINGS;
+source load_test_data.sql;
+SHOW WARNINGS;
 	      \end{codeblock}
 
 	\item Check that:
@@ -60,7 +56,7 @@ This file tests the queries the frontend needs: the search box, a person's page 
 
 	\item In the same MariaDB session, still started from \verb|~/database|, run everything at once:
 	      \begin{codeblock}
-		      source page_queries.sql;
+source page_queries.sql;
 	      \end{codeblock}
 
 	\item To test one person or place, open the file on the server with \verb|nano page_queries.sql| and change the SET line at the top of a section:
