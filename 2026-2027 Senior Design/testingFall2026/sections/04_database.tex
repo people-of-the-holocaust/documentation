@@ -1,0 +1,77 @@
+\section{Database Test Suite}
+
+\subsection{load\_test\_data.sql}
+
+This file tests data going into the database – from CSV files - to make sure it doesn't violate any of the type constraints, as well as make sure all of the connections and relationship align. It starts off the test by empting the tables and loads the CSV files in as test data. Those files use the same format the NLP will write when it is complete. Every row has to pass the schema, the right types, no empty, not null columns, no duplicate keys, and every foreign key pointing at a row that exists. Person and place mentions are matched to their paragraph by (artid, position), so it also checks that the links between tables line up. To test it, load the data and check three things: \verb|source load_test_data.sql;| finishes with no errors or warnings (\verb|SHOW WARNINGS;|), the row counts at the end match the number of rows in each CSV, and the unmatched-mentions list is empty.
+
+\subsubsection{Running load\_test\_data.sql}
+
+\begin{enumerate}[leftmargin=*]
+	\item On your laptop, from the interpreter repo, on the Marquette network or VPN, copy the files over:
+	      \begin{codeblock}
+		      scp database/PoTH.sql <your-mscsnet-username>@ida.cs.mu.edu:~/database/
+		      scp -r tests/database/* <your-mscsnet-username>@ida.cs.mu.edu:~/database/
+	      \end{codeblock}
+
+	\item Log in to the server and go to the folder. You must start MariaDB from this folder, because the script finds the CSVs relative to it:
+
+	\item
+	      \begin{codeblock}
+		      ssh <your-mscsnet-username>@ida.cs.mu.edu
+	      \end{codeblock}
+
+	\item
+	      \begin{codeblock}
+		      cd ~/database
+		      mariadb --local-infile=1 -u poth -p
+	      \end{codeblock}
+
+	\item At the MariaDB> prompt:
+
+	\item
+	      \begin{codeblock}
+		      source PoTH.sql;            -- only if the tables don't exist yet or the schema changed (deletes all data)
+	      \end{codeblock}
+
+	\item
+	      \begin{codeblock}
+		      source load_test_data.sql;
+		      SHOW WARNINGS;
+	      \end{codeblock}
+
+	\item Check that:
+	      \begin{itemize}[label=o]
+		      \item there are no errors and \verb|SHOW WARNINGS;| returns an empty set
+		      \item the row counts at the end match the number of rows in each CSV
+		      \item the unmatched-mentions list is empty
+	      \end{itemize}
+\end{enumerate}
+
+You can re-run \verb|source load_test_data.sql;| any time, because it empties the tables first.
+
+\subsection{page\_queries.sql}
+
+This file tests the queries the frontend needs: the search box, a person's page and a place's page. It only reads data, so load the test data first by either running the full NLP or using the test data like described for \texttt{load\_test\_data.sql}. Each section starts with a “SET” line (\verb|@q|, \verb|@pid| or \verb|@lid|); change it, then run that section. To test it, check that every record returned belongs to the person or place asked for. On a person's page, every name, article and paragraph must belong to that pid. On a place's page, every paragraph must mention that lid. Some edge cases that have been added into the test data that are helpful are people 7701 (many mentions), 1950 (accent in the name), 10916 (two name entries), 13950 (Volume II) and 335 (a family), and places 479, 3, 1335 and 2635. End a query with \verb|\G| instead of ; to read long paragraph text more easily in terminal.
+
+\subsubsection{Running page\_queries.sql}
+
+\begin{enumerate}[leftmargin=*]
+	\item Load the test data first, using the steps above. Without data, every query returns nothing.
+
+	\item In the same MariaDB session, still started from \verb|~/database|, run everything at once:
+	      \begin{codeblock}
+		      source page_queries.sql;
+	      \end{codeblock}
+
+	\item To test one person or place, open the file on the server with \verb|nano page_queries.sql| and change the SET line at the top of a section:
+	      \begin{itemize}[label=o]
+		      \item search: \verb|SET @q = 'krack';|
+		      \item person page: \verb|SET @pid = 7701;|
+		      \item place page: \verb|SET @lid = 479;|
+	      \end{itemize}
+	      Save the file, then run \verb|source page_queries.sql;| again. You can also paste just that section's SET line and queries at the prompt.
+
+	\item Check that every row returned belongs to that pid or lid. Ending a query with \verb|\G| instead of ; shows long paragraph text one field per line.
+
+	\item Type exit to leave MariaDB.
+\end{enumerate}

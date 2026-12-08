@@ -1,0 +1,247 @@
+\section{Frontend Test Suite}
+
+\subsection{Purpose}
+
+The frontend end test suite will make sure that the website will correctly load CSV data, show records, and support searching, filters, and navigation. Testing will primarily focus on behavior that's visible to the user, and make sure that missing data or failures when loading data doesn't crash the website.
+
+\subsection{Tools and Environment}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+	\toprule
+	\textbf{Tool}         & \textbf{Purpose}                                                    \\
+	\midrule
+	Vitest                & Runs tests and allows for assertions.                               \\
+	React Testing Library & Renders components and queries their output.                        \\
+	user-event            & Simulates typing, clicking, and selecting different options.        \\
+	jsdom                 & Provides an environment similar to a browser's for component tests. \\
+	\bottomrule
+\end{tabularx}
+
+\medskip
+
+Tests will be stored in \texttt{\_\_tests\_\_/}. Small CSV entries will allow for predictable input without altering or using live records in the database. CSV parsing and papa parse will be tested.
+
+\subsection{Testing Scope}
+
+\subsubsection{CSV Loading}
+
+\begin{tabularx}{\textwidth}{@{}XX@{}}
+	\toprule
+	\textbf{Test Case}                 & \textbf{Expected Result} \\
+	\midrule
+	Load a valid CSV                   &
+	Rows become records using the headers.                        \\
+
+	Load IDs with leading zeros        &
+	IDs stay strings without losing the zeros.                    \\
+
+	Parse quoted commas                &
+	Commas in quotes stay a part of the value.                    \\
+
+	Parse blank lines and empty fields &
+	Blank lines are skipped \& empty fields are kept.             \\
+
+	Load an empty or header-only file  &
+	No records are returned.                                      \\
+
+	Network request fails              &
+	The loader rejects \& the page displays an error.             \\
+
+	Response body can't be read        &
+	The loader rejects without returning any partial data.        \\
+	\bottomrule
+\end{tabularx}
+
+\medskip
+
+\subsubsection{People Page}
+
+\begin{tabularx}{\textwidth}{@{}XX@{}}
+	\toprule
+	\textbf{Test Case}                                         & \textbf{Expected Result} \\
+	\midrule
+	Data is loading                                            &
+	A loading message appears.                                                            \\
+
+	Data loads successfully                                    &
+	Person cards and the correct result count appear.                                     \\
+
+	Optional fields are missing                                &
+	Cards render without errors or undefined text.                                        \\
+
+	Search by supported fields                                 &
+	Only matching records appear.                                                         \\
+
+	Search with different capitalization or surrounding spaces &
+	Results stay consistent.                                                              \\
+
+	Change sorting direction                                   &
+	Records appear in the desired order.                                                  \\
+
+	Navigate between result pages                              &
+	The correct subset of records appear.                                                 \\
+
+	Reach the first or last page                               &
+	The appropriate pagination button is removed or disabled.                             \\
+
+	Change search or sorting                                   &
+	Pagination resets appropriately.                                                      \\
+
+	Search returns no matches                                  &
+	An empty results message appears.                                                     \\
+
+	Clear the search                                           &
+	The complete result set is restored.                                                  \\
+
+	Select a person                                            &
+	The link targets the correct profile.                                                 \\
+
+	Loading fails                                              &
+	An error message appears.                                                             \\
+	\bottomrule
+\end{tabularx}
+
+\subsubsection{Person Profiles}
+
+\begin{tabularx}{\textwidth}{@{}XX@{}}
+	\toprule
+	\textbf{Test Case}           & \textbf{Expected Result} \\
+	\midrule
+	Open a valid person URL      &
+	The matching person's details pop up.                   \\
+
+	Optional details are missing &
+	Unavailable fields are kept out.                        \\
+
+	Open an unknown person ID    &
+	A ``Person not found'' message appears.                 \\
+
+	Navigate between profiles    &
+	The displayed record correctly updates.                 \\
+
+	Return to the People page    &
+	The return link reaches the correct route.              \\
+
+	Data is loading or fails     &
+	The appropriate loading or error state appears.         \\
+	\bottomrule
+\end{tabularx}
+
+\medskip
+
+\subsubsection{Places Page}
+
+\begin{tabularx}{\textwidth}{@{}XX@{}}
+	\toprule
+	\textbf{Test Case}         & \textbf{Expected Result} \\
+	\midrule
+	Load place records         &
+	Locations and the correct result count appear.        \\
+
+	Search for a location      &
+	Only matching locations appear.                       \\
+
+	Filter by type or country  &
+	Only records matching the selected filter appear.     \\
+
+	Combine search and filters &
+	Results must satisfy all active conditions.           \\
+
+	Clear filters              &
+	The complete list is brought back.                    \\
+
+	Select a place             &
+	The selected record is displayed on the map.          \\
+
+	A place has no coordinates &
+	It remains available in the list.                     \\
+
+	No records match           &
+	An empty-results message appears.                     \\
+
+	Loading fails              &
+	An error message appears.                             \\
+	\bottomrule
+\end{tabularx}
+
+\subsection{Map Integration}
+
+Component tests will mock Leaflet to prevent it being dependent on any external map tiles and layouts of different browsers.
+
+Coverage will include:
+\begin{itemize}
+	\item Creating markers for valid coordinates.
+	\item Safely handling missing or invalid coordinates.
+	\item Syncing map selection with the list selection.
+	\item Updating markers when filtered records change.
+\end{itemize}
+
+Mocked component tests can't strictly verify that real the real map initializes an supports human interaction. A later browser-based smoke test will confirm that this is working.
+
+\subsubsection{Navigation and Accessibility}
+
+Coverage will include:
+\begin{itemize}
+	\item Navigation between the main pages.
+	\item Person profile links and links to return.
+	\item Accessible labels for search fields and filters.
+	\item Skip links moving focus to the main content.
+	\item Appropriate status and alert semantics for loading and errors.
+\end{itemize}
+
+\subsection{Test Isolation and Data}
+
+Each test will be run independently and clean up its rendered components and mocked globals once it's done.
+
+Fixtures will include:
+\begin{itemize}
+	\item Complete records.
+	\item Records with missing optional fields.
+	\item IDs with leading zeros.
+	\item Values containing commas.
+	\item Enough people to exercise pagination.
+	\item Places with and without coordinates.
+\end{itemize}
+
+Tests will never actually modify any production CSV files nor will they make network requests.
+
+\subsection{Current Coverage and Planned Work}
+
+The last successful test run passed all 18 tests.
+
+\begin{tabularx}{\textwidth}{@{}lXr@{}}
+	\toprule
+	\textbf{File in \texttt{\_\_tests\_\_/}}           &
+	\textbf{Coverage}                                  &
+	\textbf{Tests}                                       \\
+	\midrule
+	\texttt{loaders.test.ts}                           &
+	CSV parsing and request failures                   &
+	7                                                    \\
+
+	\texttt{People.test.tsx}                           &
+	Rendering, search, sorting, pagination, and errors &
+	11                                                   \\
+	\bottomrule
+\end{tabularx}
+
+\medskip
+
+The next things that will need to be tested are Places, the map, and navigation. The People page and loading data has passed tests.
+
+\subsection{Execution}
+
+Run tests during development:
+
+\begin{verbatim}
+npm test
+\end{verbatim}
+
+Run the complete suite once:
+
+\begin{verbatim}
+npm run test:run
+\end{verbatim}
+
+Continuous integration should have this suite run on PRs.
+
