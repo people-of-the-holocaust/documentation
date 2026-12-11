@@ -1,0 +1,48 @@
+\documentclass[12pt]{article}
+
+\usepackage[margin=1.2in]{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{pdfpages}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\renewcommand{\arraystretch}{1.2}
+\setlist[itemize]{noitemsep, topsep=0.25\baselineskip}
+\setlist[enumerate]{itemsep=0.5\baselineskip, parsep=0pt, topsep=0.5\baselineskip}
+\lstset{
+	basicstyle=\ttfamily\small,
+	breaklines=true,
+	breakatwhitespace=true,
+	breakindent=1em,
+	frame=single,
+	columns=fullflexible,
+	aboveskip=0.5\baselineskip,
+	belowskip=0.5\baselineskip
+}
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=black,
+	urlcolor=blue,
+	citecolor=blue
+}
+
+\captionsetup[figure]{margin=1.5cm,font=small,labelfont={bf},name={Figure},labelsep=colon,textfont={it}}
+\captionsetup[table]{margin=1.5cm,font=small,labelfont={bf},name={Table},labelsep=colon,textfont={it}}
+
+% additions for this document
+\usepackage{float}
+\usepackage{pdflscape}
+\graphicspath{{figures/}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% let long names such as Where_Person_Mentioned break after an underscore
+\renewcommand{\_}{\textunderscore\allowbreak}
+\emergencystretch=2em

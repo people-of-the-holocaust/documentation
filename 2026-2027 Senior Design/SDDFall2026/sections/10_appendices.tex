@@ -1,0 +1,31 @@
+\clearpage
+\appendix
+
+\section{Requirements}
+
+Our \href{\docsurl/requirements/main.pdf}{Software Requirements Specification} lists the functional, nonfunctional, data, and user requirements for the project, along with our assumptions and acceptance criteria.
+
+\section{Models and Designs}
+
+\begin{itemize}
+	\item \href{\docsurl/DesignModelsFall2026/DesignModelsFall2026.pdf}{Design Models} contains every UML diagram in this document, with a longer description of each.
+	\item \href{\docsurl/ArchitectureDesignFall2026/ToolChoicesFall2026.pdf}{Design Choices} explains the architecture and the design patterns within each part.
+	\item \href{\docsurl/DatabaseGuideFall2026/DatabaseGuideFall2026.pdf}{Database Guide} explains how to use, update, and connect the database.
+	\item \href{\docsurl/ToolChoicesFall2026/ToolChoicesFall2026.pdf}{Tool Choices} compares the tools we considered.
+\end{itemize}
+
+\section{Test Plan and Evidence}\label{app:tests}
+
+The \href{\docsurl/testingFall2026/main.pdf}{testing document} is our full test plan. The tests themselves are listed below.
+
+\begin{itemize}
+	\item \textbf{Front end:} the testing document records that the last run passed all 18 tests. These cover loading the data and the People page.
+	\item \textbf{Database:} \href{\codeurl/tests/database/load_test_data.sql}{\code{load\_test\_data.sql}} and \href{\codeurl/tests/database/page_queries.sql}{\code{page\_queries.sql}}. The load test results are in Section~\ref{sec:evidence}.
+	\item \textbf{NLP, full flow for one article:} \href{\nlpurl/experimental_work/test_single_article.py}{\code{test\_single\_article.py}} reads a saved article, builds its tree, and writes the result to \code{tree\_output.txt}.
+	\item \textbf{NLP, finding people:} \href{\nlpurl/tests/test_key_sent.py}{\code{test\_key\_sent.py}} checks that names in a sentence are linked to the correct person.
+	\item \textbf{NLP, tree structure:} \href{\nlpurl/tests/test_data_structure.py}{\code{test\_data\_structure.py}} checks that volumes, articles, paragraphs, and sentences connect correctly. It is still being updated for the new paragraph level.
+\end{itemize}
+
+\subsection*{Note on Older Tests}
+
+Some tests in this version were written for the previous system. \href{\codeurl/tests/test_database.py}{\code{test\_database.py}} connects to the former Supabase database, while \href{\codeurl/tests/test_action_parsing.py}{\code{test\_action\_parsing.py}} and \href{\codeurl/tests/test_tree.py}{\code{test\_tree.py}} rely on an action structure that the new design no longer uses. We have kept them for reference while we complete the move to MariaDB. They will be removed or rewritten in the next version, once the NLP is fully connected to the new database.

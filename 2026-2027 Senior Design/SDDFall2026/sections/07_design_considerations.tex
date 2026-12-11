@@ -1,0 +1,89 @@
+\section{Additional Design Considerations}
+
+\subsection{Database Design}
+
+The database has eight tables in three groups. \textbf{Volume}, \textbf{Article}, and \textbf{Paragraph} hold the encyclopedia's text. \textbf{People} and \textbf{Name\_Entry} hold each person and every spelling of their name. \textbf{Places} holds each location. Two linking tables, \textbf{Where\_Person\_Mentioned} and \textbf{Where\_Place\_Mentioned}, record which paragraphs mention each person and place. Figure~\ref{fig:schema} shows how the tables connect, and the \href{\docsurl/DatabaseGuideFall2026/DatabaseGuideFall2026.pdf}{Database Guide} describes them in detail.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\linewidth]{schema.png}
+	\caption{Entity relationship diagram of the database}
+	\label{fig:schema}
+\end{figure}
+
+\subsection{User Interface Design}
+
+Visitors can read about the project, search and browse people, search and browse places, and explore the map. No account is needed, so every action in Figure~\ref{fig:use-case} is available to every visitor.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{use-case.png}
+	\caption{Use case diagram for the public website}
+	\label{fig:use-case}
+\end{figure}
+
+Figure~\ref{fig:frontend} shows how the website is designed in code. The People and Places pages share the same search bar, and each combines a list of results with a details panel. The details panels show quotes, each with its citation. Only one part of the code, the data loader, retrieves data, so a change in where the data comes from affects only that part.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\linewidth]{class-frontend.png}
+	\caption{Front-end class diagram}
+	\label{fig:frontend}
+\end{figure}
+
+The following screenshots show the website as of December 2026. The home page (Figure~\ref{fig:home}) introduces the project, explains how to explore it, and leads to the People and Places pages.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{site-home-top.jpg}\\[0.3cm]
+	\includegraphics[width=0.7\linewidth]{site-home-bottom.jpg}
+	\caption{Home page, top and bottom}
+	\label{fig:home}
+\end{figure}
+
+The People page (Figure~\ref{fig:people}) lists every person in the project. Visitors can search, sort the results, and open an individual record.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\linewidth]{site-people.jpg}
+	\caption{People page}
+	\label{fig:people}
+\end{figure}
+
+The Places page (Figure~\ref{fig:places}) pairs a searchable list with an interactive map. Visitors can filter by location type and country. Nearby locations are grouped into numbered circles on the map.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\linewidth]{site-places.jpg}
+	\caption{Places page with interactive map}
+	\label{fig:places}
+\end{figure}
+
+The About page (Figure~\ref{fig:about}) explains the project's purpose and background.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\linewidth]{site-about.jpg}
+	\caption{About page}
+	\label{fig:about}
+\end{figure}
+
+\subsection{Inputs and Outputs}
+
+Each component takes the previous component's output as its input. Table~\ref{tab:io} lists what each one receives and produces when the system is complete.
+
+\begin{table}[H]
+	\centering
+	\begin{tabularx}{\textwidth}{@{}lYY@{}}
+		\toprule
+		\textbf{Component} & \textbf{Input} & \textbf{Output} \\
+		\midrule
+		Web scraper & ECG articles on Project MUSE & Article text files \\
+		NLP & Article text, plus lists of known people and places & Paragraphs, with the people and places in each \\
+		Database & The NLP's output & Records for each person and place, with source paragraphs \\
+		Website & Visitor searches and clicks; project data & People pages, place pages, and the map \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Inputs and outputs of each component}
+	\label{tab:io}
+\end{table}

@@ -1,0 +1,47 @@
+\section{Project Status}
+
+We made good progress this semester. The database is complete, the main pages of the front end are built, and the natural language processor (NLP) has taken important steps forward. Table~\ref{tab:status} summarizes the work, and the sections that follow explain each part.
+
+\begin{table}[H]
+	\centering
+	\begin{tabularx}{\textwidth}{@{}lYY@{}}
+		\toprule
+		\textbf{Part} & \textbf{Completed this semester} & \textbf{Remaining} \\
+		\midrule
+		Front end & Home, About, People, and Places pages; move to TypeScript and to a Marquette server & Time slider for the map; connection to the project data \\
+		Database & New design, move to a Marquette server, and load and query tests & Loading the full data once the NLP is ready \\
+		NLP & Saved article files and paragraph-level processing & Place matching, citations, edge cases, and saving results to the database \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Project status at the end of Fall 2026}
+	\label{tab:status}
+\end{table}
+
+\subsection{Front End}
+
+We redesigned the website to be easier to use and to look like a reliable historical resource. The Home, About, People, and Places pages are built. We also converted the code from JavaScript to TypeScript, whose type checking catches mistakes such as missing or misspelled data fields before the site runs. The largest roadblock was keeping the site easy to use while still displaying all of the data. The website was also moved to a Marquette server, so that it can remain available after our team graduates.
+
+\textbf{Remaining:} add a time slider to the map and connect the website to the project data.
+
+\subsection{Database}
+
+We redesigned the database to meet new requirements. This semester, we decided to display the whole paragraph in which a person appears and to cite its original location. The old database was not built for this, so the new one supports the People and Places pages while keeping the surrounding context. The database now runs on a Marquette server.
+
+Our current plan is to save the NLP's output in the database and export the tables to CSV files that the website can read easily. This export has not been implemented or tested, so the approach may change next semester.
+
+\textbf{Remaining:} load the full data once the NLP is ready, and make any changes needed to connect the NLP or the front end.
+
+\subsection{Natural Language Processor}
+
+The NLP follows a structure similar to last year's design. It begins by collecting articles from the ECG. We added a step that saves those articles as text files, so the scraper does not need to be rerun each time. The text is then broken down in a tree: encyclopedia, volumes, articles, paragraphs, and finally the people and places in each paragraph. As a result, the website will be able to show the whole paragraph that mentions a person or place, rather than a sentence out of context.
+
+\textbf{Remaining:} next semester, the whole team will focus on the NLP: correcting how articles are matched to places, identifying the places within each paragraph, capturing citations, and fixing further edge cases.
+
+\subsection{Lessons Learned and Roadblocks}
+
+\begin{itemize}
+	\item \textbf{Exact title matching skips articles.} Articles are matched to places by exact title, so about one in five articles in Volumes I--IV is currently skipped. Fixing this is a priority for next semester.
+	\item \textbf{Volume V is different.} It has no page numbers on Project MUSE, so its citations will need a different approach. It also appears to be still in progress, so we are excluding it until more of the volume is posted.
+	\item \textbf{Inherited code has many edge cases.} We discovered most of the NLP's edge cases gradually while learning the previous team's code.
+	\item \textbf{Branches made integration easier.} Developing each feature on its own branch let us work in parallel and combine finished tasks smoothly.
+\end{itemize}

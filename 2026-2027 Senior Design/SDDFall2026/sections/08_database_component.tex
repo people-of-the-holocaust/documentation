@@ -1,0 +1,99 @@
+\section{Component Documentation: Database}
+
+This section documents the database in full, from its requirements to its design, code, and test results.
+
+\subsection{Requirements}
+
+The database provides the storage that four of our requirements depend on. Table~\ref{tab:trace} connects each one to the part of the design that supports it and the way it is checked. The full list is in the \href{\docsurl/requirements/main.pdf}{requirements document}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{}L{0.27\textwidth}YY@{}}
+		\toprule
+		\textbf{Requirement} & \textbf{Design} & \textbf{How it is checked} \\
+		\midrule
+		\textbf{FR-4:} the People page uses person records from the database & \code{People}, \code{Name\_Entry}, and \code{Where\_Person\_Mentioned} & Search and person page queries in \code{page\_queries.sql} \\
+		\textbf{FR-7:} the Places page uses place records from the database & \code{Places} and \code{Where\_Place\_Mentioned} & Place page queries in \code{page\_queries.sql} \\
+		\textbf{FR-18:} the interpreter writes processed records to the database & \code{Volume}, \code{Article}, \code{Paragraph}, and the two linking tables & \code{load\_test\_data.sql}, using files in the format the NLP will write \\
+		\textbf{NFR-9:} future developers can maintain the system & One commented script that rebuilds every table & The Database Guide and the repeatable tests \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Database requirements traced to design and testing}
+	\label{tab:trace}
+\end{table}
+
+The database's part of these requirements is complete. FR-4, FR-7, and FR-18 will be fully met when the website and the interpreter are connected to it next semester.
+
+\subsection{Design}
+
+The database is designed around paragraphs, so every mention keeps its context and its citation. Three decisions follow from this:
+
+\begin{itemize}
+	\item \textbf{Text is stored once.} Only the \code{Paragraph} table holds the text. People and places link to it, which avoids storing the same passage many times.
+	\item \textbf{Each mention is recorded once per paragraph.} The linking tables use the paragraph and the person or place together as their key, so the database rejects duplicates.
+	\item \textbf{Each spelling is its own row.} All spellings of a name in \code{Name\_Entry} point to one person, so a search for any of them finds the same record.
+\end{itemize}
+
+The entity relationship diagram (Figure~\ref{fig:schema}) and the domain class diagram (Figure~\ref{fig:domain}) both apply to this component. The reasoning behind the design is explained under ``Design Decisions'' in the \href{\docsurl/DatabaseGuideFall2026/DatabaseGuideFall2026.pdf}{Database Guide}.
+
+\subsection{Code}
+
+The schema is in \href{\codeurl/database/PoTH.sql}{\code{database/PoTH.sql}} in the interpreter repository. Running this one file creates all eight tables. The \code{Paragraph} table is the center of the design:
+
+\begin{codeblock}
+CREATE TABLE Paragraph (
+  parid       INT AUTO_INCREMENT PRIMARY KEY,
+  artid       INT NOT NULL,
+  `position`  INT NOT NULL,   -- order within the article
+  start_page  INT NOT NULL,
+  end_page    INT NOT NULL,
+  `text`      TEXT NOT NULL,
+  UNIQUE KEY uq_paragraph_artid_position (artid, `position`),
+  FOREIGN KEY (artid) REFERENCES Article(artid) ON DELETE CASCADE
+)
+\end{codeblock}
+
+\subsection{Testing}
+
+Two scripts test the database. The steps for running them are in the \href{\docsurl/testingFall2026/main.pdf}{testing document}.
+
+\begin{itemize}
+	\item \href{\codeurl/tests/database/load_test_data.sql}{\code{load\_test\_data.sql}} checks that data loads without breaking any type or relationship rules. It empties the tables, loads a set of test files, and reports any mention that does not match a paragraph.
+	\item \href{\codeurl/tests/database/page_queries.sql}{\code{page\_queries.sql}} checks that the queries behind the search, person, and place pages return records for the right person or place.
+\end{itemize}
+
+\subsection{Test Evidence}\label{sec:evidence}
+
+Figure~\ref{fig:db-output} shows the load test running on the Marquette server. The test passed:
+
+\begin{itemize}
+	\item \textbf{No warnings.} Every file loaded with zero warnings and zero skipped rows.
+	\item \textbf{No unmatched mentions.} The check returned an empty set, so every mention links to a paragraph that exists.
+	\item \textbf{Correct row counts.} The number of rows in each table matches the number loaded from its file, as shown in Table~\ref{tab:counts}.
+\end{itemize}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{@{}lr@{\hspace{1.5cm}}lr@{}}
+		\toprule
+		\textbf{Table} & \textbf{Rows} & \textbf{Table} & \textbf{Rows} \\
+		\midrule
+		Volume & 1 & Article & 2 \\
+		Places & 5 & Paragraph & 20 \\
+		People & 21 & Where\_Person\_Mentioned & 41 \\
+		Name\_Entry & 22 & Where\_Place\_Mentioned & 18 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Row counts from the database load test}
+	\label{tab:counts}
+\end{table}
+
+This run used the first version of the test data, which covers two articles. The version now in the repository covers five articles from Volumes I--IV.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[height=0.62\textheight]{database-test-output.png}
+	\caption{Output of the database load test}
+	\label{fig:db-output}
+\end{figure}
