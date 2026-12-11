@@ -1,0 +1,50 @@
+\section{Design Components}
+
+The system has four major components. The \textbf{web scraper} collects articles from the ECG. The \textbf{NLP} breaks the text into paragraphs and finds the people and places in each one. Together, these two make up the interpreter. The \textbf{database} stores the text, the people, the places, and the links between them. The \textbf{website} presents that information to the public.
+
+The project has two data repositories: the MariaDB database on a Marquette server, and the saved article text files used by the NLP. Our \href{\docsurl/ToolChoicesFall2026/ToolChoicesFall2026.pdf}{tool choices document} explains why we chose each tool, and the complete set of UML diagrams is in our \href{\docsurl/DesignModelsFall2026/DesignModelsFall2026.pdf}{design models document}.
+
+\subsection{Major Components}
+
+Figure~\ref{fig:pipeline} shows the project as a simple pipeline. The interpreter reads the raw text, the database stores the results, and the website displays them. Each stage has one responsibility, so each can be improved separately.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\linewidth]{pipeline.png}
+	\caption{Project pipeline}
+	\label{fig:pipeline}
+\end{figure}
+
+Figure~\ref{fig:block} adds the data passed between the components. The web scraper saves the encyclopedia and passes it to the NLP, which processes the text and saves the resulting tree to the database. The website then requests the data it needs. The database is the only component that both the processing side and the website use, which keeps the website independent of when processing runs.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\linewidth]{block.png}
+	\caption{System architecture block diagram}
+	\label{fig:block}
+\end{figure}
+
+\subsection{System Activity}
+
+Figure~\ref{fig:activity} follows two separate flows through the system. In the processing flow, a project maintainer starts a run, and the interpreter retrieves, cleans, and processes each article until none remain. Errors are logged for later review. In the visitor flow, a visitor opens the website, chooses what to explore, and views records or map locations supplied by the database. Neither flow depends on the other.
+
+\begin{landscape}
+\vspace*{\fill}
+\begin{center}
+	\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{activity.png}
+	\captionof{figure}{System context activity diagram}
+	\label{fig:activity}
+\end{center}
+\vspace*{\fill}
+\end{landscape}
+
+\subsection{Domain Model}
+
+Figure~\ref{fig:domain} shows how the information is related. A volume contains many articles, and each article contains many paragraphs. A paragraph can mention many people and places, and each person or place can appear in many paragraphs. Each paragraph also records its position and page numbers, which makes a citation possible. A person can be listed under several names, so alternate spellings lead to the same record.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{class-domain.png}
+	\caption{Domain class diagram}
+	\label{fig:domain}
+\end{figure}

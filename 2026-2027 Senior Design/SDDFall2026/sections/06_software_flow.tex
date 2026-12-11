@@ -1,0 +1,81 @@
+\section{Software Flow}
+
+Two kinds of people start the software. A \textbf{project maintainer} starts a processing run, which reads each article, extracts its people and places, and stores the results. If one article fails, the error is logged and the run continues. A \textbf{visitor} opens the website and searches or browses people, places, and the map. The two flows are independent, so the website works whether or not a processing run is under way.
+
+Figure~\ref{fig:state} shows the states of each side. On the processing side, the interpreter waits for a run, prepares, and then reads, extracts, and stores one article at a time. When no articles remain, the run is complete. On the website side, a visitor's session begins on the home page and moves between the people, places, and map views until the visitor leaves.
+
+Figure~\ref{fig:sequence} shows the messages exchanged over time. The upper frame covers updating the database: the scraper requests the encyclopedia, stores the response, and passes the entries to the NLP, which stores its results. The lower frame covers a visitor's request: the front end asks the database for the information, then formats and displays it.
+
+\begin{landscape}
+\vspace*{\fill}
+\begin{center}
+	\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{state.png}
+	\captionof{figure}{System state diagram}
+	\label{fig:state}
+\end{center}
+\vspace*{\fill}
+\end{landscape}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{sequence.png}
+	\caption{Sequence diagram for updating the database and visiting the website}
+	\label{fig:sequence}
+\end{figure}
+
+\subsection{NLP Flow}
+
+The NLP turns encyclopedia articles into structured records in five steps:
+
+\begin{enumerate}
+	\item \textbf{Collect the articles.} The scraper reads each volume's page on Project MUSE, matches article titles to known places, and downloads each matching article. It removes footnote numbers, page markers, and image captions, then saves the article as a text file. The first line of the file holds the place ID, title, and link.
+	\item \textbf{Build the tree.} The program reads a saved article and adds it to a tree that runs from encyclopedia to volume, article, paragraph, and sentence.
+	\item \textbf{Split the text.} The Natural Language Toolkit (NLTK) splits the article into numbered paragraphs, and each paragraph into sentences.
+	\item \textbf{Identify people.} Each sentence is compared with a table of names from the encyclopedia's index, including alternate spellings. When a name matches exactly one person, the sentence is linked to that person's ID. When a name could belong to several people, it is left unlinked rather than guessed.
+	\item \textbf{Produce the output.} The people found in each sentence are grouped under their paragraph, so that the website can show the full context of every mention.
+\end{enumerate}
+
+Figure~\ref{fig:nlp-tree} shows the full design. The tokenizer splits the text into smaller and smaller pieces, the attribution phase assigns properties such as titles and page numbers to each piece, and the inserter saves the finished tree to the database.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\linewidth]{nlp-tree.png}
+	\caption{Design of the NLP's token tree}
+	\label{fig:nlp-tree}
+\end{figure}
+
+Figure~\ref{fig:nlp-code} shows the main part of this flow in code. It creates an article, adds each paragraph to it, splits the paragraph into sentences, and saves each sentence that names a known person. The code is from \href{\nlpurl/experimental_work/test_single_article.py\#L46-L63}{\code{test\_single\_article.py}, lines 46--63}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{nlp-code.png}
+	\caption{Splitting an article into paragraphs and sentences, then linking each sentence to the people it names}
+	\label{fig:nlp-code}
+\end{figure}
+
+This flow currently runs on one saved article at a time and writes the finished tree to a file for review. The remaining work is to run it across all volumes, identify the places mentioned in each paragraph, record page numbers for citations, and save the results to the database.
+
+\subsection{Front-End Flow and Deployment}
+
+When a visitor opens \url{https://poth.cs.mu.edu}, the Apache web server sends the website's files to the browser. The React application then runs in the browser: it displays the pages, loads the project data, and responds to searches and clicks without reloading the site.
+
+A maintainer with access to the web server publishes a new version as follows. In these commands, \code{<server>} stands for the web server's SSH name.
+
+\begin{enumerate}
+	\item \textbf{Build the site.} In the root of the \href{\orgurl/frontend}{frontend} repository, install the dependencies and build. This creates the finished files in the \code{dist/} folder.
+\begin{codeblock}
+npm ci
+npm run build
+\end{codeblock}
+	\item \textbf{Copy the files to the server.}
+\begin{codeblock}
+rsync -av dist/ <server>:~/poth-deploy/
+\end{codeblock}
+	\item \textbf{Log in and publish the files.} This copies the finished site into the folder that Apache serves.
+\begin{codeblock}
+ssh <server>
+sudo rsync -av ~/poth-deploy/ /var/www/html/
+\end{codeblock}
+\end{enumerate}
+
+The updated website is available immediately, and Apache does not need to be restarted.
